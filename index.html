@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lost & Found Sekolah</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#ffffff;--primary:#2563eb;--accent:#06b6d4;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:var(--bg);color:#0f172a}
+    .wrap{max-width:980px;margin:28px auto;padding:18px}
+    header{display:flex;align-items:center;gap:14px}
+    .brand{display:flex;flex-direction:column}
+    h1{margin:0;font-size:20px}
+    p.subtitle{margin:0;color:var(--muted);font-size:13px}
+
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:18px}
+
+    /* Card */
+    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+    .form-group{margin-bottom:10px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type=text], textarea, input[type=datetime-local]{width:100%;padding:10px;border-radius:8px;border:1px solid #e6edf3;font-size:14px}
+    textarea{min-height:80px;resize:vertical}
+    .btn{display:inline-block;padding:10px 12px;border-radius:8px;border:none;background:var(--primary);color:white;font-weight:600;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--primary);border:1px solid rgba(37,99,235,0.12)}
+    .btn.small{padding:8px 10px;font-size:13px}
+
+    .section-title{font-weight:700;margin-bottom:8px}
+    .list{max-height:420px;overflow:auto;margin-top:8px}
+    .item{border-radius:10px;padding:10px;margin-bottom:8px;background:linear-gradient(180deg,#fbfdff,#ffffff);border:1px solid #eef2f7}
+    .meta{font-size:13px;color:var(--muted)}
+    .item-actions{margin-top:8px;display:flex;gap:8px}
+
+    /* Right column */
+    .notif-bell{display:flex;align-items:center;justify-content:space-between}
+    .bell{position:relative}
+    .bell .count{position:absolute;top:-8px;right:-8px;background:#ef4444;color:white;border-radius:999px;padding:2px 6px;font-size:12px}
+    .notif-list{max-height:220px;overflow:auto;margin-top:10px}
+    .notif{background:#fff8ef;border-radius:8px;padding:8px;margin-bottom:8px;border:1px solid #ffedd5}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:900px){.grid{grid-template-columns:1fr;}.wrap{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="width:54px;height:54px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:white;font-weight:700">LF</div>
+      <div class="brand">
+        <h1>Lost &amp; Found — Sekolah</h1>
+        <p class="subtitle">Isi laporan hilang &amp; ditemukan. Data tersimpan di browser (localStorage).</p>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <button class="btn ghost small" id="exportBtn" title="Export data ke JSON">Export JSON</button>
+        <button class="btn ghost small" id="importBtn" title="Import data dari file">Import</button>
+        <button class="btn ghost small" id="clearBtn" title="Hapus semua data">Clear</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main>
+        <div class="card">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <div style="flex:1">
+              <div class="section-title">Lapor Barang Hilang</div>
+              <div class="form-group">
+                <label>Nama Pelapor</label>
+                <input type="text" id="lost_pelapor" placeholder="Contoh: Budi Santoso">
+              </div>
+              <div class="form-group">
+                <label>Nama Barang</label>
+                <input type="text" id="lost_nama" placeholder="Contoh: Jam Tangan Casio">
+              </div>
+              <div class="form-group">
+                <label>Spesifikasi Barang</label>
+                <textarea id="lost_spesifikasi" placeholder="Warna, ciri-ciri, nomor, tanda khusus..."></textarea>
+              </div>
+              <div class="form-group">
+                <label>Terakhir Dilihat / Lokasi &amp; Waktu</label>
+                <input type="text" id="lost_terakhir" placeholder="Contoh: Perpustakaan, 2026-02-20 10:00">
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn" id="saveLost">Simpan Laporan Hilang</button>
+                <button class="btn ghost" id="resetLost">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="section-title">Lapor Barang Ditemukan</div>
+          <div class="form-group">
+            <label>Nama Penemu</label>
+            <input type="text" id="found_penemu" placeholder="Contoh: Ani Putri">
+          </div>
+          <div class="form-group">
+            <label>Nama Barang</label>
+            <input type="text" id="found_nama" placeholder="Contoh: Jam Tangan Casio">
+          </div>
+          <div class="form-group">
+            <label>Spesifikasi Barang</label>
+            <textarea id="found_spesifikasi" placeholder="Warna, ciri-ciri, nomor, tanda khusus..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Terakhir Ditemukan / Lokasi &amp; Waktu</label>
+            <input type="text" id="found_terakhir" placeholder="Contoh: Halaman depan, 2026-02-23 14:30">
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="saveFound">Simpan Laporan Ditemukan</button>
+            <button class="btn ghost" id="resetFound">Reset</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="section-title">Semua Laporan</div>
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <input type="text" id="filterInput" placeholder="Cari nama barang / pelapor / penemu" style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6edf3">
+            <button class="btn ghost" id="filterClear">Clear</button>
+          </div>
+
+          <div class="list" id="combinedList"></div>
+        </div>
+      </main>
+
+      <aside>
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div class="section-title">Notifikasi</div>
+              <div class="muted">Pemberitahuan otomatis ketika ada kecocokan.</div>
+            </div>
+            <div class="bell">
+              <button class="btn small" id="markAllRead">Tandai semua dibaca</button>
+            </div>
+          </div>
+
+          <div class="notif-list" id="notifList"></div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="section-title">Statistik Singkat</div>
+          <div class="muted" id="stats">Memuat...</div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="section-title">Petunjuk Singkat</div>
+          <div class="muted">Isi formulir di kiri. Sistem akan mencoba mencocokkan laporan berdasarkan nama barang + kata kunci spesifikasi. Data disimpan di browser. Untuk share link gunakan hosting (Netlify / GitHub Pages).</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Storage keys
+    const KEY_LOST = 'lf_lost_v1';
+    const KEY_FOUND = 'lf_found_v1';
+    const KEY_NOTIF = 'lf_notif_v1';
+
+    // In-memory arrays (ke-sync dengan localStorage)
+    let lost = load(KEY_LOST) || [];
+    let found = load(KEY_FOUND) || [];
+    let notifs = load(KEY_NOTIF) || [];
+
+    // Helpers
+    function save(key, data){ localStorage.setItem(key, JSON.stringify(data)); }
+    function load(key){ try{ const x = localStorage.getItem(key); return x? JSON.parse(x): null }catch(e){return null} }
+    function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+    // Match algorithm (simple): check name similarity + common spec words
+    function normalize(s){ return (s||'').toString().trim().toLowerCase(); }
+    function words(s){ return normalize(s).split(/[^a-z0-9]+/).filter(Boolean); }
+
+    function isPotentialMatch(lostItem, foundItem){
+      const nameL = normalize(lostItem.nama);
+      const nameF = normalize(foundItem.nama);
+      if(!nameL || !nameF) return false;
+
+      // exact or contains
+      if(nameL === nameF) return true;
+      if(nameL.includes(nameF) || nameF.includes(nameL)) return true;
+
+      // compare words overlap in specs
+      const specWordsL = words(lostItem.spesifikasi);
+      const specWordsF = words(foundItem.spesifikasi);
+      const common = specWordsL.filter(w => specWordsF.includes(w));
+      if(common.length >= Math.max(1, Math.floor(Math.min(specWordsL.length, specWordsF.length)/3))) return true;
+
+      return false;
+    }
+
+    // UI bindings
+    document.getElementById('saveLost').addEventListener('click', ()=>{
+      const pelapor = document.getElementById('lost_pelapor').value.trim();
+      const nama = document.getElementById('lost_nama').value.trim();
+      const spesifikasi = document.getElementById('lost_spesifikasi').value.trim();
+      const terakhir = document.getElementById('lost_terakhir').value.trim();
+      if(!pelapor || !nama){ alert('Isi Nama Pelapor dan Nama Barang.'); return; }
+      const item = {id:uid(), pelapor, nama, spesifikasi, terakhir, created: new Date().toISOString(), status:'lost'};
+      lost.unshift(item); save(KEY_LOST, lost); renderAll(); clearLostForm();
+      alert('Laporan hilang tersimpan.');
+    });
+
+    document.getElementById('saveFound').addEventListener('click', ()=>{
+      const penemu = document.getElementById('found_penemu').value.trim();
+      const nama = document.getElementById('found_nama').value.trim();
+      const spesifikasi = document.getElementById('found_spesifikasi').value.trim();
+      const terakhir = document.getElementById('found_terakhir').value.trim();
+      if(!penemu || !nama){ alert('Isi Nama Penemu dan Nama Barang.'); return; }
+      const item = {id:uid(), penemu, nama, spesifikasi, terakhir, created: new Date().toISOString(), status:'found'};
+      found.unshift(item); save(KEY_FOUND, found); renderAll(); clearFoundForm();
+
+      // run match check
+      const matches = lost.filter(l => isPotentialMatch(l, item));
+      if(matches.length){
+        matches.forEach(m => pushNotif({type:'match', text:`Ada potensi kecocokan: "${item.nama}" ditemukan oleh ${item.penemu}. Pemilik terlapor: ${m.pelapor}.`, meta:{lost:m, found:item}}));
+      }
+      alert('Laporan ditemukan tersimpan. Jika ada kecocokan, notifikasi akan muncul.');
+    });
+
+    document.getElementById('resetLost').addEventListener('click', clearLostForm);
+    document.getElementById('resetFound').addEventListener('click', clearFoundForm);
+
+    document.getElementById('filterInput').addEventListener('input', renderAll);
+    document.getElementById('filterClear').addEventListener('click', ()=>{document.getElementById('filterInput').value=''; renderAll();});
+
+    document.getElementById('clearBtn').addEventListener('click', ()=>{
+      if(confirm('Hapus semua data (lost, found, notifikasi)?')){ localStorage.removeItem(KEY_LOST); localStorage.removeItem(KEY_FOUND); localStorage.removeItem(KEY_NOTIF); lost=[]; found=[]; notifs=[]; renderAll(); alert('Data dihapus.'); }
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', ()=>{
+      const exportObj = {lost, found, notifs};
+      const blob = new Blob([JSON.stringify(exportObj, null,2)],{type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'lost-found-export.json'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importBtn').addEventListener('click', ()=>{
+      const inp = document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+      inp.onchange = e => {
+        const f = e.target.files[0]; if(!f) return; const r = new FileReader();
+        r.onload = evt => { try{ const data = JSON.parse(evt.target.result); if(Array.isArray(data.lost)) lost = data.lost; if(Array.isArray(data.found)) found = data.found; if(Array.isArray(data.notifs)) notifs = data.notifs; save(KEY_LOST, lost); save(KEY_FOUND, found); save(KEY_NOTIF, notifs); renderAll(); alert('Import sukses'); }catch(err){ alert('Gagal membaca file: '+err); }}; r.readAsText(f);
+      };
+      inp.click();
+    });
+
+    document.getElementById('markAllRead').addEventListener('click', ()=>{ notifs = notifs.map(n=> ({...n, read:true})); save(KEY_NOTIF, notifs); renderNotifs(); });
+
+    // Notifications
+    function pushNotif(obj){ obj.id = uid(); obj.created = new Date().toISOString(); obj.read = false; notifs.unshift(obj); save(KEY_NOTIF, notifs); renderNotifs(); }
+
+    function renderNotifs(){
+      const el = document.getElementById('notifList'); el.innerHTML='';
+      notifs.forEach(n => {
+        const d = document.createElement('div'); d.className='notif'; d.innerHTML = `<div style="font-weight:600">${n.text}</div><div class='muted' style='margin-top:6px;font-size:13px'>${new Date(n.created).toLocaleString()}</div>`;
+        if(!n.read){ d.style.borderLeft = '4px solid #f59e0b'; }
+        d.addEventListener('click', ()=>{ n.read = true; save(KEY_NOTIF, notifs); renderNotifs(); if(n.meta){ showMatchDetail(n.meta); } });
+        el.appendChild(d);
+      });
+      // stats
+      document.getElementById('stats').textContent = `${lost.length} laporan hilang • ${found.length} laporan ditemukan • ${notifs.filter(n=>!n.read).length} notifikasi belum dibaca`;
+    }
+
+    function showMatchDetail(meta){
+      // show modal-like quick alert
+      const l = meta.lost; const f = meta.found;
+      const msg = [`POTENSI KECocOKAN`,`Barang: ${f.nama}` ,`Penemu: ${f.penemu}` ,`Pemilik terlapor: ${l.pelapor}` ,`Spesifikasi (lost): ${l.spesifikasi||'-'}` ,`Spesifikasi (found): ${f.spesifikasi||'-'}` ,`Lokasi terakhir (lost): ${l.terakhir||'-'}` ,`Lokasi ditemukan: ${f.terakhir||'-'}`];
+      alert(msg.join('\n'));
+    }
+
+    // Combined list render (lost + found grouped by type)
+    function renderAll(){
+      const q = document.getElementById('filterInput').value.trim().toLowerCase();
+      const container = document.getElementById('combinedList'); container.innerHTML = '';
+
+      const makeItem = (it, type)=>{
+        const div = document.createElement('div'); div.className='item';
+        if(type==='lost'){
+          div.innerHTML = `<div style="font-weight:700">${it.nama}</div><div class='meta'>Pelapor: ${it.pelapor} • Terakhir dilihat: ${it.terakhir||'-'}</div><div style='margin-top:6px'>${it.spesifikasi||''}</div>`;
+          const actions = document.createElement('div'); actions.className='item-actions';
+          const btnFound = document.createElement('button'); btnFound.className='btn small ghost'; btnFound.textContent='Tandai Ditemukan';
+          btnFound.onclick = ()=>{ if(confirm('Tandai laporan ini sebagai ditemukan dan hapus dari daftar hilang?')){ lost = lost.filter(x=>x.id!==it.id); save(KEY_LOST,lost); renderAll(); alert('Laporan hilang ditandai ditemukan.'); }};
+          const btnDel = document.createElement('button'); btnDel.className='btn small ghost'; btnDel.textContent='Hapus'; btnDel.onclick=()=>{ if(confirm('Hapus laporan hilang ini?')){ lost = lost.filter(x=>x.id!==it.id); save(KEY_LOST,lost); renderAll(); }};
+          actions.appendChild(btnFound); actions.appendChild(btnDel); div.appendChild(actions);
+        } else {
+          div.innerHTML = `<div style="font-weight:700">${it.nama}</div><div class='meta'>Penemu: ${it.penemu} • Terakhir ditemukan: ${it.terakhir||'-'}</div><div style='margin-top:6px'>${it.spesifikasi||''}</div>`;
+          const actions = document.createElement('div'); actions.className='item-actions';
+          const btnContact = document.createElement('button'); btnContact.className='btn small'; btnContact.textContent='Hubungi Penemu';
+          btnContact.onclick = ()=>{ alert(`Hubungi ${it.penemu} untuk pengambilan. (Harian: hubungi via admin sekolah)`); };
+          const btnDel = document.createElement('button'); btnDel.className='btn small ghost'; btnDel.textContent='Hapus'; btnDel.onclick=()=>{ if(confirm('Hapus laporan ditemukan ini?')){ found = found.filter(x=>x.id!==it.id); save(KEY_FOUND,found); renderAll(); }};
+          actions.appendChild(btnContact); actions.appendChild(btnDel); div.appendChild(actions);
+        }
+        return div;
+      };
+
+      // render recent found first then lost (or group by filter)
+      const combined = [...found.map(f=>({t:'found', item:f})), ...lost.map(l=>({t:'lost', item:l}))];
+      const filtered = combined.filter(c => {
+        if(!q) return true;
+        const s = (c.item.nama+' '+(c.item.pelapor||c.item.penemu||'')+' '+(c.item.spesifikasi||'')).toLowerCase();
+        return s.includes(q);
+      });
+
+      if(filtered.length===0) container.innerHTML = '<div class="muted">Tidak ada laporan sesuai filter.</div>';
+      else filtered.forEach(c=> container.appendChild(makeItem(c.item, c.t)));
+
+      renderNotifs();
+    }
+
+    // helpers to clear forms
+    function clearLostForm(){ document.getElementById('lost_pelapor').value=''; document.getElementById('lost_nama').value=''; document.getElementById('lost_spesifikasi').value=''; document.getElementById('lost_terakhir').value=''; }
+    function clearFoundForm(){ document.getElementById('found_penemu').value=''; document.getElementById('found_nama').value=''; document.getElementById('found_spesifikasi').value=''; document.getElementById('found_terakhir').value=''; }
+
+    // initial render
+    renderAll();
+
+    // small UX: when a new found is added, auto-scan all lost and push notif for each match (already done upon saveFound). But also run periodic scan if user imports data
+    (function initialScan(){
+      // scan existing found against existing lost (in case imported)
+      found.forEach(f => { lost.forEach(l => { if(isPotentialMatch(l,f)){
+        // ensure we didn't already push exactly same notif
+        const exists = notifs.some(n => n.meta && n.meta.lost && n.meta.found && n.meta.lost.id===l.id && n.meta.found.id===f.id);
+        if(!exists) pushNotif({type:'match', text:`Potensi kecocokan (import/scan): "${f.nama}" ditemukan oleh ${f.penemu}. Pemilik terlapor: ${l.pelapor}.`, meta:{lost:l, found:f}});
+      } }) });
+    })();
+
+  </script>
+</body>
+</html>
